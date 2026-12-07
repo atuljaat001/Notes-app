@@ -3,7 +3,7 @@ services:
     # build:
     #   context: ./frontend
     #   dockerfile: Dockerfile
-    image: frontend:latest
+    image: atul1603/notes-app-frontend:v1
     restart: unless-stopped
     container_name: frontend
     ports:
@@ -35,7 +35,7 @@ services:
     # build:
     #   context: ./backend
     #   dockerfile: Dockerfile
-    image: backend:latest
+    image: atul1603/notes-app-backend:v1
     restart: unless-stopped
     container_name: backend
     environment:
