@@ -1,0 +1,57 @@
+services:
+  frontend:
+    # build:
+    #   context: ./frontend
+    #   dockerfile: Dockerfile
+    image: frontend:latest
+    restart: unless-stopped
+    container_name: frontend
+    ports:
+      - "80:80"
+    networks:
+      - app-network
+
+  mysql: #this is service name, which is used as hostname in the backend container to connect to the database
+    image: mysql:8.0
+    restart: unless-stopped
+    container_name: db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306" # We can access the database from host machine if needed, but not necessary for the backend container as they are on the same network.
+    networks:
+      - app-network  
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    
+  backend:
+    # build:
+    #   context: ./backend
+    #   dockerfile: Dockerfile
+    image: backend:latest
+    restart: unless-stopped
+    container_name: backend
+    environment:
+      - DATABASE_URL=mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE} #approach depends on the backend code, if it uses URL or separate env variables for host, user, password, and database name
+      #for separate env variables, you can use:
+      # - DB_HOST= mysql- service name (db)
+      # - DB_USER= ${MYSQL_USER}
+      # - DB_PASSWORD= ${MYSQL_PASSWORD} 
+      # - DB_NAME= ${MYSQL_DATABASE}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - app-network
+
+networks:
+  app-network: 
+
+
